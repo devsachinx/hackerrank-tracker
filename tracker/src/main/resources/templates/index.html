@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher's Student Roster Setup</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0e141e;
+            color: #f3f4f6;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .dashboard-card {
+            background-color: #1a2332;
+            width: 100%;
+            max-width: 650px;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            border: 1px solid #2d3d52;
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            margin: 0 0 10px 0;
+            color: #2ec866;
+            font-size: 26px;
+        }
+
+        p {
+            color: #9ca3af;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #2d3d52;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: none;
+            border: none;
+            color: #9ca3af;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: color 0.2s, border-bottom 0.2s;
+        }
+
+        .tab-btn.active {
+            color: #2ec866;
+            border-bottom: 3px solid #2ec866;
+            margin-bottom: -2px;
+        }
+
+        .form-panel {
+            display: none;
+        }
+
+        .form-panel.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #9ca3af;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            background-color: #0e141e;
+            border: 1px solid #3b4f66;
+            border-radius: 6px;
+            color: #ffffff;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #2ec866;
+        }
+
+        .file-drop-area {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            width: 100%;
+            padding: 35px;
+            background-color: #0e141e;
+            border: 2px dashed #3b4f66;
+            border-radius: 8px;
+            text-align: center;
+            box-sizing: border-box;
+            cursor: pointer;
+        }
+
+        .file-drop-area:hover {
+            border-color: #2ec866;
+        }
+
+        .upload-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .file-drop-area input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-hint {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 5px;
+        }
+
+        .student-row {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr 1.5fr;
+            gap: 10px;
+            background-color: #111923;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border: 1px solid #253346;
+        }
+
+        .student-row input {
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        .add-row-btn {
+            background-color: #1f2d3d;
+            color: #2ec866;
+            border: 1px dashed #2ec866;
+            padding: 10px;
+            width: 100%;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 15px;
+            margin-bottom: 20px;
+            transition: background-color 0.2s;
+        }
+
+        .add-row-btn:hover {
+            background-color: #253b52;
+        }
+
+        button.submit-btn {
+            width: 100%;
+            background-color: #2ec866;
+            color: #ffffff;
+            border: none;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button.submit-btn:hover {
+            background-color: #25a653;
+        }
+    </style>
+</head>
+<body>
+
+<th:block th:if="${successMessage}">
+    <div style="background-color: #1c2e24; border: 1px solid #2ec866; color: #2ec866; padding: 15px; border-radius: 6px; margin-bottom: 20px; width: 100%; max-width: 650px; text-align: center; font-weight: bold;">
+        <span th:text="${successMessage}"></span>
+    </div>
+</th:block>
+
+<th:block th:if="${errorMessage}">
+    <div style="background-color: #3b1e1e; border: 1px solid #f87171; color: #f87171; padding: 15px; border-radius: 6px; margin-bottom: 20px; width: 100%; max-width: 650px; text-align: center; font-weight: bold;">
+        <span th:text="${errorMessage}"></span>
+    </div>
+</th:block>
+
+<div class="dashboard-card">
+    <div class="header-section">
+        <h2>Save Classroom Roster</h2>
+        <p>Step 1: Save student identities here before pulling HackerRank analytics.</p>
+        <a href="/leaderboard" style="display: inline-block; margin-top: 15px; color: #3b82f6; font-weight: bold; text-decoration: none; font-size: 15px;">📊 View Live Leaderboard Standings</a>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" id="csv-btn" onclick="switchTab('csv-mode')">Upload CSV File</button>
+        <button class="tab-btn" id="manual-btn" onclick="switchTab('manual-mode')">Add Manually (+)</button>
+    </div>
+
+    <div id="csv-mode" class="form-panel active">
+        <form action="/save-csv" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>Upload Class List (.csv)</label>
+                <div class="file-drop-area">
+                    <div class="upload-icon">📁</div>
+                    <div id="file-label-text">Click or Drag CSV file here</div>
+                    <div class="file-hint">Columns must be: DD Number, name, HackerRank ID</div>
+                    <input type="file" name="class_file" id="class_file" accept=".csv" required onchange="updateFileName()">
+                </div>
+            </div>
+            <button type="submit" class="submit-btn">Save Classroom Records 💾</button>
+        </form>
+    </div>
+
+    <div id="manual-mode" class="form-panel">
+        <form action="/save-manual" method="POST">
+            <label>Add New Student Details</label>
+            <div id="student-inputs-container">
+                <div class="student-row">
+                    <input type="text" name="ddNumber[]" placeholder="DD Number (e.g. DD10)" required>
+                    <input type="text" name="studentName[]" placeholder="Full Name" required>
+                    <input type="text" name="hackerrankId[]" placeholder="HackerRank ID" required>
+                </div>
+            </div>
+            <button type="button" class="add-row-btn" onclick="addNewStudentRow()">➕ Add Another Row</button>
+            <button type="submit" class="submit-btn">Save All Students 💾</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function switchTab(tabId) {
+        document.querySelectorAll('.form-panel').forEach(panel => panel.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+        document.getElementById(tabId).classList.add('active');
+        if(tabId === 'csv-mode') {
+            document.getElementById('csv-btn').classList.add('active');
+        } else {
+            document.getElementById('manual-btn').classList.add('active');
+        }
+    }
+
+    function addNewStudentRow() {
+        const container = document.getElementById('student-inputs-container');
+        const newRow = document.createElement('div');
+        newRow.className = 'student-row';
+        newRow.innerHTML = `
+            <input type="text" name="ddNumber[]" placeholder="DD Number" required>
+            <input type="text" name="studentName[]" placeholder="Full Name" required>
+            <input type="text" name="hackerrankId[]" placeholder="HackerRank ID" required>
+        `;
+        container.appendChild(newRow);
+    }
+
+    function updateFileName() {
+        const fileInput = document.getElementById('class_file');
+        const labelText = document.getElementById('file-label-text');
+
+        if (fileInput.files.length > 0) {
+            labelText.textContent = "Selected File: " + fileInput.files[0].name;
+            labelText.style.color = "#2ec866";
+            labelText.style.fontWeight = "bold";
+        } else {
+            labelText.textContent = "Click or Drag CSV file here";
+            labelText.style.color = "";
+            labelText.style.fontWeight = "";
+        }
+    }
+</script>
+
+</body>
+</html>
